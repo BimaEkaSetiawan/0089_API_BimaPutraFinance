@@ -125,6 +125,13 @@ final class PembelianController
             $newProdukId = $validated['produk_id'];
             $newJumlah = $validated['jumlah'];
 
+            // Kunci baris produk untuk mencegah race condition saat pengecekan stok
+            $lockStmt = $pdo->prepare('SELECT id FROM produk WHERE id = :id FOR UPDATE');
+            $lockStmt->execute([':id' => $oldProdukId]);
+            if ($newProdukId !== $oldProdukId) {
+                $lockStmt->execute([':id' => $newProdukId]);
+            }
+
             // REQ-BLI-08: Tolak jika perubahan pembelian membuat stok suatu grade menjadi < 0.
             $currentOldStock = StockHelper::getProductStock($pdo, $oldProdukId);
             if ($oldProdukId === $newProdukId) {
@@ -210,6 +217,10 @@ final class PembelianController
 
             $produkId = (int) $old['produk_id'];
             $oldJumlah = (float) $old['jumlah'];
+
+            // Kunci baris produk untuk mencegah race condition saat pengecekan stok
+            $lockStmt = $pdo->prepare('SELECT id FROM produk WHERE id = :id FOR UPDATE');
+            $lockStmt->execute([':id' => $produkId]);
 
             // REQ-BLI-08: Tolak penghapusan pembelian jika membuat stok grade menjadi negatif.
             $currentStock = StockHelper::getProductStock($pdo, $produkId);
