@@ -41,24 +41,32 @@ Kredensial database dan kunci JWT hanya di `.env` (tidak masuk repo). Contoh nil
 
 ## 4. Progress Mingguan (Weekly Progress)
 
-### Minggu 1 (30 Nov 2026 - 6 Des 2026)
-- **Inisialisasi proyek & konfigurasi PostgreSQL** (`ee0cc9f`, `7705ed5`, `615aab0`, `adf959e`): inisialisasi repositori, skema & indeks performa PostgreSQL, seed dummy pengujian, loader `.env`, dan koneksi PDO PostgreSQL.
-- **Fondasi HTTP REST API & logging** (`ef20155`, `9a6cb95`): implementasi `Request`, `Response`, `Router`, `Validator`, dan `Logger` error server.
-- **Autentikasi JWT** (`5f8ff27`, `da69378`, `5bbd0a5`): utilitas JWT HS256, `AuthMiddleware`, serta endpoint `/api/auth/register`, `/api/auth/login`, `/api/auth/refresh`, dan `/api/auth/me`.
+Berikut adalah linimasa pengembangan proyek **API UD. Bima Putra Finance** yang direkonstruksi secara riil berdasarkan riwayat git commit:
 
-### Minggu 2 (7 Des 2026 - 13 Des 2026)
-- **Helper stok dinamis** (`ae66536`): implementasi `StockHelper` untuk menghitung stok per grade langsung dari transaksi pembelian dikurangi penjualan.
-- **Data Master Petani & Pelanggan/Pasar** (`146eba3`, `eb8742f`): implementasi CRUDS `/api/petani` dan `/api/pelanggan` lengkap dengan pencarian, validasi nomor HP/kontak 11–12 digit, dan proteksi hapus `409`.
-- **Data Master Produk** (`b219321`): implementasi CRUDS `/api/produk` (grade Granola) dengan keunikan nama dan field `stok` terhitung otomatis.
+### 🗓️ Minggu 1 (30 Nov 2026 - 6 Des 2026)
 
-### Minggu 3 (14 Des 2026 - 20 Des 2026)
-- **Mapping enum API ↔ DB** (`1d0734d`): implementasi `EnumMapper` untuk konversi `statusBayar` dan `kategori` pengeluaran.
-- **Transaksi Pembelian & Penjualan** (`597879b`, `a9c83d0`, `b64c232`): implementasi CRUDS `/api/pembelian` dan `/api/penjualan` dengan perhitungan `total` otomatis di server, penguncian baris produk, serta validasi ketat stok (`422` `STOK_NEGATIF` dan `STOK_KURANG`).
-- **Stok Otomatis & Pengeluaran Operasional** (`88a982f`, `3bc341f`): implementasi `GET /api/stok` dan CRUD `/api/pengeluaran` beserta registrasi seluruh route di `public/index.php`.
-- **Dokumentasi, koleksi Postman, & pengujian** (`4e0e4e1`, `9207d55`, `f6f831b`, `00b6cb0`, `f4547b9`, `820c23f`): pembaruan `KONTRAK_API.md`, koleksi Postman Minggu 1–3, skrip unit test CLI, panduan instalasi lokal, dan matriks keterlacakan SRS v0.4.
+- **Inisialisasi & Setup Lingkungan** (`ee0cc9f`, `7705ed5`, `615aab0`, `adf959e`): Inisialisasi repositori, skema 7 tabel PostgreSQL (`database/schema.sql`), indeks performa (`database/indexes.sql`), data dummy pengujian (`database/seed_dummy.sql`), loader `.env` (`Env.php`), dan koneksi singleton PDO PostgreSQL (`Database.php`) berzona waktu WIB.
+- **Pondasi Kode & HTTP Core** (`ef20155`, `9a6cb95`): Pembuatan fondasi REST API PHP 8 native berupa `Request`, `Response` (format error standar JSON), `Router` dengan parameter dinamis `{id}`, `Validator` aturan SRS v0.4, serta pencatatan error server ke `storage/logs/api.log` (`Logger`).
+- **Sistem Autentikasi & Sesi Owner** (`5f8ff27`, `da69378`, `5bbd0a5`): Implementasi JWT HS256 murni PHP 8 (`Jwt`), proteksi endpoint via `AuthMiddleware`, serta endpoint `POST /api/auth/register` (sekali untuk akun Owner), `POST /api/auth/login`, `POST /api/auth/refresh`, dan `GET /api/auth/me`.
 
-### Minggu 4 (21 Des 2026 - 27 Des 2026)
-- _(Direncanakan: endpoint Laporan Laba Rugi `/api/laporan`, rincian transaksi CSV `/api/laporan/transaksi`, pengujian end-to-end Postman, dan finalisasi dokumentasi.)_
+### 🗓️ Minggu 2 (7 Des 2026 - 13 Des 2026)
+
+- **Utilitas Perhitungan Stok Dinamis** (`ae66536`): Pembuatan `StockHelper` untuk menghitung stok otomatis tiap grade langsung dari agregasi `SUM(pembelian) - SUM(penjualan)` tanpa kolom stok manual.
+- **Data Master Petani** (`146eba3`): Implementasi CRUDS `/api/petani` (`PetaniController`) lengkap dengan pencarian nama (`ILIKE`), validasi nomor HP 11–12 digit, dan penolakan hapus `409` bila masih terhubung transaksi pembelian.
+- **Data Master Pelanggan/Pasar** (`eb8742f`): Implementasi CRUDS `/api/pelanggan` (`PelangganController`) lengkap dengan pencarian nama/lokasi, validasi kontak 11–12 digit, dan proteksi hapus `409`.
+- **Data Master Produk (Grade Granola)** (`b219321`): Implementasi CRUDS `/api/produk` (`ProdukController`) dengan validasi keunikan nama grade, harga beli/jual non-negatif, dan field `stok` terhitung otomatis.
+
+### 🗓️ Minggu 3 (14 Des 2026 - 20 Des 2026)
+
+- **Pemetaan Enum API ↔ Database** (`1d0734d`): Pembuatan `EnumMapper` untuk konversi otomatis `statusBayar` (`LUNAS`/`BELUM_LUNAS`) dan `kategori` pengeluaran (`ANGKUT`, `KEMASAN`, `UPAH`, `LAINNYA`) agar selaras dengan constraint PostgreSQL.
+- **Transaksi Pembelian & Proteksi Stok Negatif** (`597879b`, `a9c83d0`): Implementasi CRUDS `/api/pembelian` (`PembelianController`) dengan perhitungan `total` otomatis di server, penguncian baris produk (`FOR UPDATE`), dan penolakan `422 STOK_NEGATIF` bila ubah/hapus membuat stok kurang dari 0.
+- **Transaksi Penjualan & Validasi Stok Kurang** (`b64c232`): Implementasi CRUDS `/api/penjualan` (`PenjualanController`) dengan validasi ketat `422 STOK_KURANG` beserta nilai `tersedia` saat stok tidak mencukupi.
+- **Stok Otomatis & Pengeluaran Operasional** (`88a982f`, `3bc341f`): Implementasi `GET /api/stok` (`StokController`) dan CRUD `/api/pengeluaran` (`PengeluaranController`) beserta registrasi seluruh route di `public/index.php`.
+- **Dokumentasi, Koleksi Postman, & Pengujian** (`4e0e4e1`, `9207d55`, `f6f831b`, `00b6cb0`, `f4547b9`, `820c23f`, `d42693c`): Penyelarasan `docs/KONTRAK_API.md`, koleksi Postman (`docs/postman_collection.json`), unit test mandiri (`tests/run_unit_tests.php`), panduan instalasi (`docs/PANDUAN_INSTALASI.md`), dan matriks keterlacakan SRS v0.4 (`docs/CHECKLIST_SRS.md`).
+
+### 🗓️ Minggu 4 (21 Des 2026 - 27 Des 2026)
+
+- _(Direncanakan: Implementasi Laporan Laba Rugi `/api/laporan`, rincian transaksi ekspor CSV `/api/laporan/transaksi`, pengujian integrasi end-to-end, dan finalisasi dokumentasi.)_
 
 ## 5. Cara Menjalankan
 
