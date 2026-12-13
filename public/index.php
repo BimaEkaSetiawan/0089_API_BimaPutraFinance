@@ -5,8 +5,12 @@ declare(strict_types=1);
 use App\Config\Env;
 use App\Controllers\AuthController;
 use App\Controllers\PelangganController;
+use App\Controllers\PembelianController;
+use App\Controllers\PengeluaranController;
+use App\Controllers\PenjualanController;
 use App\Controllers\PetaniController;
 use App\Controllers\ProdukController;
+use App\Controllers\StokController;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Router;
@@ -91,5 +95,33 @@ $router->add('GET', '/api/produk/{id}', [$produkController, 'show'], $auth);
 $router->add('POST', '/api/produk', [$produkController, 'store'], $auth);
 $router->add('PUT', '/api/produk/{id}', [$produkController, 'update'], $auth);
 $router->add('DELETE', '/api/produk/{id}', [$produkController, 'destroy'], $auth);
+
+// === Transaksi: Pembelian ===
+$pembelianController = new PembelianController();
+$router->add('GET', '/api/pembelian', [$pembelianController, 'index'], $auth);
+$router->add('GET', '/api/pembelian/{id}', [$pembelianController, 'show'], $auth);
+$router->add('POST', '/api/pembelian', [$pembelianController, 'store'], $auth);
+$router->add('PUT', '/api/pembelian/{id}', [$pembelianController, 'update'], $auth);
+$router->add('DELETE', '/api/pembelian/{id}', [$pembelianController, 'destroy'], $auth);
+
+// === Transaksi: Penjualan ===
+$penjualanController = new PenjualanController();
+$router->add('GET', '/api/penjualan', [$penjualanController, 'index'], $auth);
+$router->add('GET', '/api/penjualan/{id}', [$penjualanController, 'show'], $auth);
+$router->add('POST', '/api/penjualan', [$penjualanController, 'store'], $auth);
+$router->add('PUT', '/api/penjualan/{id}', [$penjualanController, 'update'], $auth);
+$router->add('DELETE', '/api/penjualan/{id}', [$penjualanController, 'destroy'], $auth);
+
+// === Stok Otomatis ===
+$stokController = new StokController();
+$router->add('GET', '/api/stok', [$stokController, 'index'], $auth);
+
+// === Pengeluaran Operasional ===
+$pengeluaranController = new PengeluaranController();
+$router->add('GET', '/api/pengeluaran', [$pengeluaranController, 'index'], $auth);
+$router->add('GET', '/api/pengeluaran/{id}', [$pengeluaranController, 'show'], $auth);
+$router->add('POST', '/api/pengeluaran', [$pengeluaranController, 'store'], $auth);
+$router->add('PUT', '/api/pengeluaran/{id}', [$pengeluaranController, 'update'], $auth);
+$router->add('DELETE', '/api/pengeluaran/{id}', [$pengeluaranController, 'destroy'], $auth);
 
 $router->dispatch($request);
