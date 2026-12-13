@@ -6,19 +6,20 @@
 - Mobile Repository: `0089_BimaPutraFinance`
 - API Repository: `0089_API_BimaPutraFinance` (repo ini)
 
-**Dokumen:** [Kontrak API](docs/KONTRAK_API.md) · [ERD](docs/erd/) · [Skema PostgreSQL](database/schema.sql) · SRS v0.3 ada di repositori Mobile (`docs/`)
+**Dokumen:** [Kontrak API](docs/KONTRAK_API.md) · [ERD](docs/erd/) · [Skema PostgreSQL](database/schema.sql) · SRS v0.4 ada di repositori Mobile (`docs/`)
 
 ## 1. Deskripsi Project
 
-REST API untuk aplikasi Sistem Pencatatan Keuangan pada UD. Bima Putra sesuai **SRS versi 0.3**. API menyediakan autentikasi JWT (satu akun Owner), CRUDS petani, pelanggan/pasar, produk (grade Granola), pembelian, penjualan, pengeluaran, perhitungan stok per grade, dan laporan laba rugi dengan HPP rata-rata. Data disimpan di **PostgreSQL**.
+REST API untuk aplikasi Sistem Pencatatan Keuangan pada UD. Bima Putra sesuai **SRS versi 0.4**. API menyediakan autentikasi JWT (satu akun Owner), CRUDS petani, pelanggan/pasar, produk (grade Granola), pembelian, penjualan, pengeluaran operasional, perhitungan stok otomatis per grade, dan laporan laba rugi dengan HPP rata-rata. Data disimpan di **PostgreSQL**.
 
 ## 2. Teknologi dan Arsitektur
 
 | Bagian | Teknologi |
 |---|---|
-| Bahasa / framework | PHP 8 dengan ekstensi PDO PostgreSQL (`pdo_pgsql`) _(isi: PHP native atau Laravel)_ |
+| Bahasa / framework | PHP 8 native dengan ekstensi PDO PostgreSQL (`pdo_pgsql`), tanpa dependensi eksternal |
 | Database | PostgreSQL lokal (port 5432), dikelola lewat pgAdmin atau `psql` |
-| Autentikasi | JWT (access token ~15 menit, refresh token ~7 hari) |
+| Autentikasi | JWT HS256 (access token 15 menit, refresh token 7 hari) |
+| Zona waktu | WIB (`Asia/Jakarta`) |
 
 Kredensial database dan kunci JWT hanya di `.env` (tidak masuk repo). Contoh nilainya ada di `.env.example`.
 
@@ -26,37 +27,37 @@ Kredensial database dan kunci JWT hanya di `.env` (tidak masuk repo). Contoh nil
 
 | No | Kelompok | Status |
 |---|---|---|
-| 1 | Autentikasi (register sekali, login, refresh, logout) | ⬜ |
-| 2 | Petani | ⬜ |
-| 3 | Pelanggan/Pasar | ⬜ |
-| 4 | Produk | ⬜ |
-| 5 | Pembelian | ⬜ |
-| 6 | Penjualan | ⬜ |
-| 7 | Stok | ⬜ |
-| 8 | Pengeluaran | ⬜ |
+| 1 | Autentikasi (register sekali, login, refresh) | ✅ |
+| 2 | Petani | ✅ |
+| 3 | Pelanggan/Pasar | ✅ |
+| 4 | Produk | ✅ |
+| 5 | Pembelian | ✅ |
+| 6 | Penjualan | ✅ |
+| 7 | Stok | ✅ |
+| 8 | Pengeluaran | ✅ |
 | 9 | Laporan | ⬜ |
 
 ⬜ belum dikerjakan, 🟨 sedang dikerjakan, ✅ selesai.
 
 ## 4. Progress Mingguan (Weekly Progress)
 
-<!--
-Cara mengisi tiap minggu (hapus komentar ini bila sudah tidak perlu):
-git log --pretty=format:"%h %s" --since="2026-11-30" --until="2026-12-06"
-Kelompokkan commit per topik, tulis hash singkatnya di dalam tanda kurung.
--->
-
 ### Minggu 1 (30 Nov 2026 - 6 Des 2026)
-- **Judul pekerjaan** (`hash`, `hash`): deskripsi singkat.
+- **Inisialisasi proyek & konfigurasi PostgreSQL** (`ee0cc9f`, `7705ed5`): inisialisasi repositori, skema PostgreSQL, loader `.env`, dan koneksi PDO PostgreSQL.
+- **Fondasi HTTP REST API** (`ef20155`): implementasi `Request`, `Response`, `Router`, dan `Validator` PHP 8 native.
+- **Autentikasi JWT** (`5f8ff27`, `da69378`): utilitas JWT HS256, `AuthMiddleware`, serta endpoint `/api/auth/register` (sekali untuk Owner), `/api/auth/login`, dan `/api/auth/refresh`.
 
 ### Minggu 2 (7 Des 2026 - 13 Des 2026)
-- **Judul pekerjaan** (`hash`, `hash`): deskripsi singkat.
+- **Helper stok dinamis** (`ae66536`): implementasi `StockHelper` untuk menghitung stok per grade langsung dari transaksi pembelian dikurangi penjualan.
+- **Data Master Petani & Pelanggan/Pasar** (`146eba3`, `eb8742f`): implementasi CRUDS `/api/petani` dan `/api/pelanggan` lengkap dengan pencarian, validasi nomor HP/kontak 11–12 digit, dan proteksi hapus `409`.
+- **Data Master Produk** (`b219321`): implementasi CRUDS `/api/produk` (grade Granola) dengan keunikan nama dan field `stok` terhitung otomatis.
 
 ### Minggu 3 (14 Des 2026 - 20 Des 2026)
-- **Judul pekerjaan** (`hash`, `hash`): deskripsi singkat.
+- **Mapping enum API ↔ DB** (`1d0734d`): implementasi `EnumMapper` untuk konversi `statusBayar` dan `kategori` pengeluaran.
+- **Transaksi Pembelian & Penjualan** (`597879b`, `b64c232`): implementasi CRUDS `/api/pembelian` dan `/api/penjualan` dengan perhitungan `total` otomatis di server serta validasi ketat stok (`422` `STOK_NEGATIF` dan `STOK_KURANG`).
+- **Stok Otomatis & Pengeluaran Operasional** (`88a982f`, `3bc341f`): implementasi `GET /api/stok` dan CRUD `/api/pengeluaran` beserta registrasi seluruh route di `public/index.php`.
 
 ### Minggu 4 (21 Des 2026 - 27 Des 2026)
-- **Judul pekerjaan** (`hash`, `hash`): deskripsi singkat.
+- _(Direncanakan: endpoint Laporan Laba Rugi `/api/laporan`, rincian transaksi CSV `/api/laporan/transaksi`, pengujian end-to-end Postman, dan finalisasi dokumentasi.)_
 
 ## 5. Cara Menjalankan
 
@@ -65,7 +66,10 @@ Kelompokkan commit per topik, tulis hash singkatnya di dalam tanda kurung.
    ```bash
    psql -U postgres -d bima_putra -f database/schema.sql
    ```
-3. Salin `.env.example` menjadi `.env` lalu isi kredensial PostgreSQL dan kunci rahasia JWT.
-4. _(isi: install dependency, mis. `composer install`)_
-5. Jalankan server API lokal (misalnya `php -S 0.0.0.0:8000 -t public` untuk PHP native atau `php artisan serve --host=0.0.0.0 --port=8000` untuk Laravel).
-6. Uji endpoint di `http://localhost:8000/api/` memakai Postman.
+3. Salin `.env.example` menjadi `.env` lalu isi kredensial PostgreSQL (`DB_PASS`) dan kunci rahasia JWT (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`).
+4. Tidak perlu `composer install` karena backend menggunakan PHP 8 native tanpa dependensi eksternal.
+5. Jalankan server API lokal:
+   ```bash
+   php -S 0.0.0.0:8000 -t public
+   ```
+6. Cek server di `http://localhost:8000/api/health`, lalu uji seluruh endpoint di `http://localhost:8000/api/` memakai Postman atau aplikasi Android.
