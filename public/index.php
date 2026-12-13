@@ -11,6 +11,7 @@ use App\Controllers\PenjualanController;
 use App\Controllers\PetaniController;
 use App\Controllers\ProdukController;
 use App\Controllers\StokController;
+use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Router;
@@ -45,7 +46,7 @@ if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 
 // Penanganan error global agar selalu mengembalikan JSON bersih
 set_exception_handler(static function (Throwable $e): void {
-    error_log('[API ERROR] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    Logger::error($e);
     Response::error(500, 'Terjadi kesalahan pada server', 'INTERNAL_SERVER_ERROR');
 });
 
