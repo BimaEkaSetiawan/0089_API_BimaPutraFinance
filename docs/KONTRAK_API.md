@@ -30,6 +30,8 @@ Ini draf kesepakatan antara aplikasi dan backend. Nama endpoint di SRS masih TBD
 | POST | `/auth/register` | `{nama, email, password}` | 201 `{user}`; 403 bila sudah ada akun |
 | POST | `/auth/login` | `{email, password}` | 200 `{accessToken, refreshToken, user}` |
 | POST | `/auth/refresh` | `{refreshToken}` | 200 `{accessToken, refreshToken}` |
+| GET | `/auth/me` | _(Bearer token)_ | 200 `{user}` untuk verifikasi sesi aktif |
+| GET | `/health` | _(tanpa token)_ | 200 `{status, service, timezone}` |
 
 `user` = `{id, nama, email, role}`.
 
