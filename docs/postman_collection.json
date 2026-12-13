@@ -1,0 +1,266 @@
+{
+  "info": {
+    "name": "API 0089 - UD. Bima Putra Finance (Minggu 1-3)",
+    "description": "Koleksi Postman untuk menguji endpoint REST API Sistem Pencatatan Keuangan UD. Bima Putra sesuai SRS v0.4.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "1. Autentikasi",
+      "item": [
+        {
+          "name": "Register Owner (Sekali)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Bima Eka Setiawan\",\n  \"email\": \"owner@bimaputra.id\",\n  \"password\": \"rahasia123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login Owner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', data.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"owner@bimaputra.id\",\n  \"password\": \"rahasia123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        },
+        {
+          "name": "Cek Profil Aktif (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Petani",
+      "item": [
+        {
+          "name": "Daftar Petani",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/petani?search="
+          }
+        },
+        {
+          "name": "Tambah Petani",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Pak Slamet\",\n  \"alamat\": \"Dieng Kulon\",\n  \"noHp\": \"081234567890\",\n  \"catatan\": \"Pemasok grade Super\"\n}"
+            },
+            "url": "{{baseUrl}}/petani"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pelanggan/Pasar",
+      "item": [
+        {
+          "name": "Daftar Pelanggan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/pelanggan?search="
+          }
+        },
+        {
+          "name": "Tambah Pelanggan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Pasar Induk Kramat Jati\",\n  \"lokasi\": \"Jakarta Timur\",\n  \"kontak\": \"081299887766\",\n  \"jenis\": \"Pasar Induk\"\n}"
+            },
+            "url": "{{baseUrl}}/pelanggan"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Produk",
+      "item": [
+        {
+          "name": "Daftar Produk & Stok",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/produk?search="
+          }
+        },
+        {
+          "name": "Ubah Harga Produk",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Super\",\n  \"satuan\": \"kg\",\n  \"hargaBeli\": 9000,\n  \"hargaJual\": 11500\n}"
+            },
+            "url": "{{baseUrl}}/produk/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Pembelian",
+      "item": [
+        {
+          "name": "Daftar Pembelian",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/pembelian?search="
+          }
+        },
+        {
+          "name": "Tambah Pembelian",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"petaniId\": 1,\n  \"produkId\": 1,\n  \"tanggal\": \"2026-12-13\",\n  \"jumlah\": 1000,\n  \"harga\": 9000,\n  \"statusBayar\": \"LUNAS\",\n  \"fotoNota\": null\n}"
+            },
+            "url": "{{baseUrl}}/pembelian"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Penjualan",
+      "item": [
+        {
+          "name": "Daftar Penjualan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/penjualan?search="
+          }
+        },
+        {
+          "name": "Tambah Penjualan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pelangganId\": 1,\n  \"produkId\": 1,\n  \"tanggal\": \"2026-12-13\",\n  \"jumlah\": 600,\n  \"harga\": 11500,\n  \"statusBayar\": \"LUNAS\",\n  \"fotoNota\": null\n}"
+            },
+            "url": "{{baseUrl}}/penjualan"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Stok",
+      "item": [
+        {
+          "name": "Lihat Ringkasan Stok",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/stok"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Pengeluaran",
+      "item": [
+        {
+          "name": "Daftar Pengeluaran",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/pengeluaran"
+          }
+        },
+        {
+          "name": "Tambah Pengeluaran",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2026-12-13\",\n  \"kategori\": \"ANGKUT\",\n  \"nominal\": 500000,\n  \"keterangan\": \"Sewa truk pengangkutan\"\n}"
+            },
+            "url": "{{baseUrl}}/pengeluaran"
+          }
+        }
+      ]
+    }
+  ]
+}
