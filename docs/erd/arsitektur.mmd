@@ -1,0 +1,4 @@
+flowchart LR
+  A["Aplikasi Android<br/>Jetpack Compose + MVVM"] -->|"HTTP + JSON<br/>Bearer token"| B["Backend REST API<br/>PHP 8 (PDO PostgreSQL)"]
+  B -->|"SQL"| C[("PostgreSQL<br/>lokal")]
+  A -.-> D["Penyimpanan lokal<br/>DataStore, foto nota, CSV"]

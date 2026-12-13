@@ -1,0 +1,15 @@
+erDiagram
+  USERS {
+    bigint id PK
+    varchar nama
+    varchar email UK
+    varchar password_hash
+    varchar role
+  }
+  PENGELUARAN {
+    bigint id PK
+    date tanggal
+    varchar kategori
+    numeric nominal
+    varchar keterangan
+  }

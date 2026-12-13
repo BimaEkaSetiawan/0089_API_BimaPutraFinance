@@ -1,0 +1,48 @@
+erDiagram
+  PETANI ||--o{ PEMBELIAN : memasok
+  PRODUK ||--o{ PEMBELIAN : dibeli
+  PELANGGAN ||--o{ PENJUALAN : membeli
+  PRODUK ||--o{ PENJUALAN : dijual
+  PETANI {
+    bigint id PK
+    varchar nama
+    varchar alamat
+    varchar no_hp
+    text catatan
+  }
+  PRODUK {
+    bigint id PK
+    varchar nama UK
+    varchar satuan
+    numeric harga_beli
+    numeric harga_jual
+  }
+  PELANGGAN {
+    bigint id PK
+    varchar nama
+    varchar lokasi
+    varchar kontak
+    varchar jenis
+  }
+  PEMBELIAN {
+    bigint id PK
+    bigint petani_id FK
+    bigint produk_id FK
+    date tanggal
+    numeric jumlah
+    numeric harga
+    numeric total
+    varchar status_bayar
+    varchar foto_nota
+  }
+  PENJUALAN {
+    bigint id PK
+    bigint pelanggan_id FK
+    bigint produk_id FK
+    date tanggal
+    numeric jumlah
+    numeric harga
+    numeric total
+    varchar status_bayar
+    varchar foto_nota
+  }
