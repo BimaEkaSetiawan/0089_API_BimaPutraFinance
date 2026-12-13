@@ -156,6 +156,24 @@ final class AuthController
         ]);
     }
 
+    public function me(Request $request): void
+    {
+        $userId = (int) ($request->authUser['id'] ?? 0);
+        $pdo = Database::getConnection();
+
+        $stmt = $pdo->prepare('SELECT id, nama, email, role FROM users WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $userId]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($user === false) {
+            Response::error(401, 'Akun pengguna tidak ditemukan', 'TOKEN_INVALID');
+        }
+
+        Response::json([
+            'user' => $this->formatUser($user),
+        ]);
+    }
+
     /**
      * @param array<string, mixed> $user
      * @return array{accessToken: string, refreshToken: string}

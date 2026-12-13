@@ -72,6 +72,7 @@ $router->add('POST', '/api/auth/login', [$authController, 'login']);
 $router->add('POST', '/api/auth/refresh', [$authController, 'refresh']);
 
 $auth = [[AuthMiddleware::class, 'requireAuth']];
+$router->add('GET', '/api/auth/me', [$authController, 'me'], $auth);
 
 // === Data Master: Petani ===
 $petaniController = new PetaniController();
