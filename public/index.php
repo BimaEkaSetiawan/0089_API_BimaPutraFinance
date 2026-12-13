@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 use App\Config\Env;
 use App\Controllers\AuthController;
+use App\Controllers\PelangganController;
+use App\Controllers\PetaniController;
+use App\Controllers\ProdukController;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Router;
+use App\Middleware\AuthMiddleware;
 
 // Zona waktu resmi sesuai SRS v0.4 (WIB / Asia/Jakarta)
 date_default_timezone_set('Asia/Jakarta');
@@ -61,5 +65,31 @@ $authController = new AuthController();
 $router->add('POST', '/api/auth/register', [$authController, 'register']);
 $router->add('POST', '/api/auth/login', [$authController, 'login']);
 $router->add('POST', '/api/auth/refresh', [$authController, 'refresh']);
+
+$auth = [[AuthMiddleware::class, 'requireAuth']];
+
+// === Data Master: Petani ===
+$petaniController = new PetaniController();
+$router->add('GET', '/api/petani', [$petaniController, 'index'], $auth);
+$router->add('GET', '/api/petani/{id}', [$petaniController, 'show'], $auth);
+$router->add('POST', '/api/petani', [$petaniController, 'store'], $auth);
+$router->add('PUT', '/api/petani/{id}', [$petaniController, 'update'], $auth);
+$router->add('DELETE', '/api/petani/{id}', [$petaniController, 'destroy'], $auth);
+
+// === Data Master: Pelanggan/Pasar ===
+$pelangganController = new PelangganController();
+$router->add('GET', '/api/pelanggan', [$pelangganController, 'index'], $auth);
+$router->add('GET', '/api/pelanggan/{id}', [$pelangganController, 'show'], $auth);
+$router->add('POST', '/api/pelanggan', [$pelangganController, 'store'], $auth);
+$router->add('PUT', '/api/pelanggan/{id}', [$pelangganController, 'update'], $auth);
+$router->add('DELETE', '/api/pelanggan/{id}', [$pelangganController, 'destroy'], $auth);
+
+// === Data Master: Produk (Grade Granola) ===
+$produkController = new ProdukController();
+$router->add('GET', '/api/produk', [$produkController, 'index'], $auth);
+$router->add('GET', '/api/produk/{id}', [$produkController, 'show'], $auth);
+$router->add('POST', '/api/produk', [$produkController, 'store'], $auth);
+$router->add('PUT', '/api/produk/{id}', [$produkController, 'update'], $auth);
+$router->add('DELETE', '/api/produk/{id}', [$produkController, 'destroy'], $auth);
 
 $router->dispatch($request);
