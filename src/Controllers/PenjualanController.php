@@ -253,12 +253,12 @@ final class PenjualanController
 
         $errors = [];
 
-        $pelangganId = filter_var($rawPelangganId, FILTER_VALIDATE_INT);
+        $pelangganId = is_bool($rawPelangganId) ? false : filter_var($rawPelangganId, FILTER_VALIDATE_INT);
         if ($pelangganId === false || $pelangganId <= 0) {
             $errors['pelangganId'] = 'Pelanggan wajib dipilih';
         }
 
-        $produkId = filter_var($rawProdukId, FILTER_VALIDATE_INT);
+        $produkId = is_bool($rawProdukId) ? false : filter_var($rawProdukId, FILTER_VALIDATE_INT);
         if ($produkId === false || $produkId <= 0) {
             $errors['produkId'] = 'Produk wajib dipilih';
         }
@@ -267,7 +267,7 @@ final class PenjualanController
             $errors['tanggal'] = 'Format tanggal harus yyyy-MM-dd';
         }
 
-        if (!is_numeric($rawJumlah) || (float) $rawJumlah <= 0) {
+        if (!is_numeric($rawJumlah) || round((float) $rawJumlah, 2) <= 0) {
             $errors['jumlah'] = 'Jumlah penjualan harus lebih dari 0 kg';
         }
 

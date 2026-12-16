@@ -273,12 +273,12 @@ final class PembelianController
 
         $errors = [];
 
-        $petaniId = filter_var($rawPetaniId, FILTER_VALIDATE_INT);
+        $petaniId = is_bool($rawPetaniId) ? false : filter_var($rawPetaniId, FILTER_VALIDATE_INT);
         if ($petaniId === false || $petaniId <= 0) {
             $errors['petaniId'] = 'Petani wajib dipilih';
         }
 
-        $produkId = filter_var($rawProdukId, FILTER_VALIDATE_INT);
+        $produkId = is_bool($rawProdukId) ? false : filter_var($rawProdukId, FILTER_VALIDATE_INT);
         if ($produkId === false || $produkId <= 0) {
             $errors['produkId'] = 'Produk wajib dipilih';
         }
@@ -287,7 +287,7 @@ final class PembelianController
             $errors['tanggal'] = 'Format tanggal harus yyyy-MM-dd';
         }
 
-        if (!is_numeric($rawJumlah) || (float) $rawJumlah <= 0) {
+        if (!is_numeric($rawJumlah) || round((float) $rawJumlah, 2) <= 0) {
             $errors['jumlah'] = 'Jumlah pembelian harus lebih dari 0 kg';
         }
 

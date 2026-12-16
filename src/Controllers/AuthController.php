@@ -37,7 +37,7 @@ final class AuthController
             $errors['email'] = 'Email maksimal 150 karakter';
         }
 
-        if ($password === '') {
+        if (trim($password) === '') {
             $errors['password'] = 'Password wajib diisi';
         } elseif (strlen($password) < 8) {
             $errors['password'] = 'Password minimal 8 karakter';

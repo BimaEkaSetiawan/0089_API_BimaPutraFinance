@@ -161,7 +161,7 @@ final class PengeluaranController
         }
 
         // REQ-KLR-06: Nominal harus lebih dari 0 dan kategori wajib dipilih.
-        if (!is_numeric($rawNominal) || (float) $rawNominal <= 0) {
+        if (!is_numeric($rawNominal) || (int) round((float) $rawNominal) <= 0) {
             $errors['nominal'] = 'Nominal pengeluaran harus lebih dari 0';
         }
 
