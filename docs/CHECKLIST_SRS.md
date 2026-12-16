@@ -1,6 +1,6 @@
-# Matriks Keterlacakan Kebutuhan SRS v0.4 (Minggu 1–3)
+# Matriks Keterlacakan Kebutuhan SRS v0.4 (Final)
 
-Dokumen ini memetakan kebutuhan fungsional backend pada **SRS v0.4** terhadap implementasi di repositori `0089_API_BimaPutraFinance`.
+Dokumen ini memetakan seluruh kebutuhan fungsional backend pada **SRS v0.4** terhadap implementasi di repositori `0089_API_BimaPutraFinance`.
 
 | ID Kebutuhan | Ringkasan Aturan | Implementasi Backend | Status |
 |---|---|---|---|
@@ -15,5 +15,5 @@ Dokumen ini memetakan kebutuhan fungsional backend pada **SRS v0.4** terhadap im
 | REQ-JUAL-01..08 | CRUDS Penjualan, total otomatis, tolak jika melebihi stok (`422 STOK_KURANG`) | `PenjualanController` | ✅ |
 | REQ-STK-01..04 | Stok otomatis per grade (`SUM pembelian - SUM penjualan`), non-negatif | `StokController`, `StockHelper` | ✅ |
 | REQ-KLR-01..06 | CRUD Pengeluaran operasional, kategori tetap, nominal > 0 | `PengeluaranController`, `EnumMapper` | ✅ |
-| REQ-LAP-01..07 | Laporan Laba Rugi (HPP rata-rata, stok akhir, piutang, utang) | _(Jadwal Minggu 4)_ | ⬜ |
-| REQ-EXP-01..04 | Endpoint rincian transaksi periode untuk ekspor CSV | _(Jadwal Minggu 4)_ | ⬜ |
+| REQ-LAP-01..07 | Laporan Laba Rugi (HPP rata-rata, stok akhir, piutang, utang) | `LaporanController::index`, `StockHelper` | ✅ |
+| REQ-EXP-01..04 | Endpoint rincian transaksi periode untuk ekspor CSV | `LaporanController::transaksi` | ✅ |
