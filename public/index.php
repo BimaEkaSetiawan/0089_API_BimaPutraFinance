@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Config\Env;
 use App\Controllers\AuthController;
+use App\Controllers\LaporanController;
 use App\Controllers\PelangganController;
 use App\Controllers\PembelianController;
 use App\Controllers\PengeluaranController;
@@ -125,5 +126,10 @@ $router->add('GET', '/api/pengeluaran/{id}', [$pengeluaranController, 'show'], $
 $router->add('POST', '/api/pengeluaran', [$pengeluaranController, 'store'], $auth);
 $router->add('PUT', '/api/pengeluaran/{id}', [$pengeluaranController, 'update'], $auth);
 $router->add('DELETE', '/api/pengeluaran/{id}', [$pengeluaranController, 'destroy'], $auth);
+
+// === Laporan Laba Rugi & Rincian Transaksi CSV ===
+$laporanController = new LaporanController();
+$router->add('GET', '/api/laporan', [$laporanController, 'index'], $auth);
+$router->add('GET', '/api/laporan/transaksi', [$laporanController, 'transaksi'], $auth);
 
 $router->dispatch($request);
