@@ -35,7 +35,7 @@ Kredensial database dan kunci JWT hanya di `.env` (tidak masuk repo). Contoh nil
 | 6 | Penjualan | ✅ |
 | 7 | Stok | ✅ |
 | 8 | Pengeluaran | ✅ |
-| 9 | Laporan | ⬜ |
+| 9 | Laporan | ✅ |
 
 ⬜ belum dikerjakan, 🟨 sedang dikerjakan, ✅ selesai.
 
@@ -56,11 +56,12 @@ Berikut adalah linimasa pengembangan proyek **API UD. Bima Putra Finance** yang 
 - **Transaksi Pembelian & Proteksi Stok Negatif** (`597879b`, `a9c83d0`): Implementasi CRUDS `/api/pembelian` (`PembelianController`) dengan perhitungan `total` otomatis di server, penguncian baris produk (`FOR UPDATE`), dan penolakan `422 STOK_NEGATIF` bila ubah/hapus membuat stok kurang dari 0.
 - **Transaksi Penjualan & Validasi Stok Kurang** (`b64c232`): Implementasi CRUDS `/api/penjualan` (`PenjualanController`) dengan validasi ketat `422 STOK_KURANG` beserta nilai `tersedia` saat stok tidak mencukupi.
 - **Stok Otomatis & Pengeluaran Operasional** (`88a982f`, `3bc341f`): Implementasi `GET /api/stok` (`StokController`) dan CRUD `/api/pengeluaran` (`PengeluaranController`) beserta registrasi seluruh route di `public/index.php`.
-- **Dokumentasi, Koleksi Postman, & Pengujian** (`4e0e4e1`, `9207d55`, `f6f831b`, `00b6cb0`, `f4547b9`, `820c23f`, `d42693c`, `14a44cb`): Penyelarasan `docs/KONTRAK_API.md`, koleksi Postman (`docs/postman_collection.json`), unit test mandiri (`tests/run_unit_tests.php`), panduan instalasi (`docs/PANDUAN_INSTALASI.md`), matriks keterlacakan SRS v0.4 (`docs/CHECKLIST_SRS.md`), dan pembaruan `README.md`.
+- **Dokumentasi, Koleksi Postman, & Pengujian** (`4e0e4e1`, `9207d55`, `f6f831b`, `00b6cb0`, `f4547b9`, `820c23f`, `d42693c`, `14a44cb`, `dbed452`): Penyelarasan `docs/KONTRAK_API.md`, koleksi Postman (`docs/postman_collection.json`), unit test mandiri (`tests/run_unit_tests.php`), panduan instalasi (`docs/PANDUAN_INSTALASI.md`), matriks keterlacakan SRS v0.4 (`docs/CHECKLIST_SRS.md`), dan pembaruan `README.md`.
 
-### 🗓️ Minggu 4 (Selanjutnya)
+### 🗓️ Minggu 4 (16 Desember 2026)
 
-- _(Direncanakan: Implementasi Laporan Laba Rugi `/api/laporan`, rincian transaksi ekspor CSV `/api/laporan/transaksi`, pengujian integrasi end-to-end, dan finalisasi dokumentasi.)_
+- **Laporan Laba Rugi & Rincian Transaksi CSV** (`120e190`): Implementasi `LaporanController` (`GET /api/laporan` untuk penjualan, HPP rata-rata per grade, laba kotor, pengeluaran per kategori, laba/rugi bersih, stok akhir, piutang, dan utang; serta `GET /api/laporan/transaksi` untuk ekspor CSV) dan registrasi route di `public/index.php`.
+- **Finalisasi Koleksi Postman & Keterlacakan SRS** (`9dc19d3`, `d10b337`): Penambahan endpoint laporan ke `docs/postman_collection.json` serta penandaan seluruh kebutuhan backend SRS v0.4 (`REQ-AUTH` sampai `REQ-EXP`) selesai 100% di `docs/CHECKLIST_SRS.md`.
 
 ## 5. Cara Menjalankan
 
