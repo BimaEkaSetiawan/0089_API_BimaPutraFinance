@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "API 0089 - UD. Bima Putra Finance (Minggu 1-3)",
+    "name": "API 0089 - UD. Bima Putra Finance (Lengkap)",
     "description": "Koleksi Postman untuk menguji endpoint REST API Sistem Pencatatan Keuangan UD. Bima Putra sesuai SRS v0.4.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -258,6 +258,27 @@
               "raw": "{\n  \"tanggal\": \"2026-12-13\",\n  \"kategori\": \"ANGKUT\",\n  \"nominal\": 500000,\n  \"keterangan\": \"Sewa truk pengangkutan\"\n}"
             },
             "url": "{{baseUrl}}/pengeluaran"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Laporan",
+      "item": [
+        {
+          "name": "Laporan Laba Rugi (Periode)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/laporan?mulai=2026-12-01&akhir=2026-12-31"
+          }
+        },
+        {
+          "name": "Rincian Transaksi untuk CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/laporan/transaksi?mulai=2026-12-01&akhir=2026-12-31"
           }
         }
       ]
