@@ -61,10 +61,19 @@ assertTrue(Validator::isValidPhone('081234567890'), 'Nomor HP 12 digit valid');
 assertTrue(!Validator::isValidPhone('0812345678'), 'Nomor HP 10 digit ditolak');
 assertTrue(!Validator::isValidPhone('0812345678901'), 'Nomor HP 13 digit ditolak');
 assertTrue(!Validator::isValidPhone('0812345678a'), 'Nomor HP non-angka ditolak');
+assertTrue(!Validator::isValidPhone('00000000000'), 'Nomor HP semua nol ditolak');
 
 assertTrue(Validator::isValidDate('2026-12-13'), 'Tanggal valid yyyy-MM-dd');
 assertTrue(!Validator::isValidDate('13-12-2026'), 'Tanggal dd-MM-yyyy ditolak');
 assertTrue(!Validator::isValidDate('2026-02-30'), 'Tanggal kalender tidak valid ditolak');
+assertTrue(Validator::isNotFutureDate(Validator::todayWib()), 'Tanggal hari ini diizinkan');
+assertTrue(!Validator::isNotFutureDate('2099-01-01'), 'Tanggal masa depan ditolak');
+
+assertTrue(Validator::isNumericInput(1500), 'Angka integer valid');
+assertTrue(Validator::isNumericInput('12.5'), 'Angka string desimal valid');
+assertTrue(!Validator::isNumericInput(true), 'Boolean ditolak sebagai angka');
+assertTrue(!Validator::isNumericInput(['10']), 'Array ditolak sebagai angka');
+assertTrue(!Validator::isScalarString(['abc']), 'Array ditolak sebagai string');
 
 // 3. Pengujian EnumMapper
 assertTrue(EnumMapper::statusBayarToDb('LUNAS') === 'Lunas', 'Mapping LUNAS -> Lunas');

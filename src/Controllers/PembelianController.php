@@ -285,14 +285,27 @@ final class PembelianController
 
         if (!Validator::isValidDate($rawTanggal)) {
             $errors['tanggal'] = 'Format tanggal harus yyyy-MM-dd';
+        } elseif (!Validator::isNotFutureDate($rawTanggal)) {
+            $errors['tanggal'] = 'Tanggal pembelian tidak boleh melebihi hari ini';
         }
 
-        if (!is_numeric($rawJumlah) || round((float) $rawJumlah, 2) <= 0) {
+        if (!Validator::isNumericInput($rawJumlah) || round((float) $rawJumlah, 2) <= 0) {
             $errors['jumlah'] = 'Jumlah pembelian harus lebih dari 0 kg';
+        } elseif ((float) $rawJumlah > Validator::MAX_JUMLAH) {
+            $errors['jumlah'] = 'Jumlah pembelian melebihi batas maksimum';
         }
 
-        if (!is_numeric($rawHarga) || (float) $rawHarga < 0) {
+        if (!Validator::isNumericInput($rawHarga) || (float) $rawHarga < 0) {
             $errors['harga'] = 'Harga per kilogram tidak boleh negatif';
+        } elseif ((float) $rawHarga > Validator::MAX_MONEY) {
+            $errors['harga'] = 'Harga per kilogram melebihi batas maksimum';
+        }
+
+        if (
+            !isset($errors['jumlah'], $errors['harga'])
+            && round((float) $rawJumlah, 2) * (int) round((float) $rawHarga) > Validator::MAX_MONEY
+        ) {
+            $errors['total'] = 'Total pembelian melebihi batas maksimum';
         }
 
         $statusDb = EnumMapper::statusBayarToDb($rawStatus);

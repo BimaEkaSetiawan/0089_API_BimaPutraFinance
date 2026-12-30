@@ -72,6 +72,19 @@ final class PelangganController
         $validated = $this->validateInput($request->body);
         $pdo = Database::getConnection();
 
+        if ($validated['kontak'] !== null) {
+            $dupStmt = $pdo->prepare('SELECT id FROM pelanggan WHERE kontak = :kontak LIMIT 1');
+            $dupStmt->execute([':kontak' => $validated['kontak']]);
+            if ($dupStmt->fetchColumn() !== false) {
+                Response::error(
+                    409,
+                    'Kontak sudah terdaftar pada pelanggan lain',
+                    'DUPLICATE_KONTAK',
+                    ['kontak' => 'Kontak sudah digunakan oleh pelanggan lain']
+                );
+            }
+        }
+
         $stmt = $pdo->prepare(
             'INSERT INTO pelanggan (nama, lokasi, kontak, jenis)
              VALUES (:nama, :lokasi, :kontak, :jenis)
@@ -96,6 +109,28 @@ final class PelangganController
         $id = Validator::requirePositiveId($params['id'] ?? '', 'ID pelanggan');
         $validated = $this->validateInput($request->body);
         $pdo = Database::getConnection();
+
+        $existsStmt = $pdo->prepare('SELECT id FROM pelanggan WHERE id = :id LIMIT 1');
+        $existsStmt->execute([':id' => $id]);
+        if ($existsStmt->fetchColumn() === false) {
+            Response::error(404, 'Data pelanggan tidak ditemukan', 'NOT_FOUND');
+        }
+
+        if ($validated['kontak'] !== null) {
+            $dupStmt = $pdo->prepare('SELECT id FROM pelanggan WHERE kontak = :kontak AND id <> :id LIMIT 1');
+            $dupStmt->execute([
+                ':kontak' => $validated['kontak'],
+                ':id' => $id,
+            ]);
+            if ($dupStmt->fetchColumn() !== false) {
+                Response::error(
+                    409,
+                    'Kontak sudah terdaftar pada pelanggan lain',
+                    'DUPLICATE_KONTAK',
+                    ['kontak' => 'Kontak sudah digunakan oleh pelanggan lain']
+                );
+            }
+        }
 
         $stmt = $pdo->prepare(
             'UPDATE pelanggan
@@ -167,29 +202,53 @@ final class PelangganController
      */
     private function validateInput(array $body): array
     {
-        $nama = trim((string) ($body['nama'] ?? ''));
-        $lokasi = Validator::cleanOptionalString($body['lokasi'] ?? null);
-        $kontak = Validator::cleanOptionalString($body['kontak'] ?? null);
-        $jenis = Validator::cleanOptionalString($body['jenis'] ?? null);
+        $rawNama = $body['nama'] ?? '';
+        $rawLokasi = $body['lokasi'] ?? null;
+        $rawKontak = $body['kontak'] ?? null;
+        $rawJenis = $body['jenis'] ?? null;
 
         $errors = [];
-        if ($nama === '') {
-            $errors['nama'] = 'Nama pelanggan wajib diisi';
-        } elseif (mb_strlen($nama) > 150) {
-            $errors['nama'] = 'Nama pelanggan maksimal 150 karakter';
+        if (!Validator::isScalarString($rawNama)) {
+            $errors['nama'] = 'Format nama pelanggan tidak valid';
+            $nama = '';
+        } else {
+            $nama = trim((string) $rawNama);
+            if ($nama === '') {
+                $errors['nama'] = 'Nama pelanggan wajib diisi';
+            } elseif (mb_strlen($nama) > 150) {
+                $errors['nama'] = 'Nama pelanggan maksimal 150 karakter';
+            }
         }
 
-        if ($lokasi !== null && mb_strlen($lokasi) > 255) {
-            $errors['lokasi'] = 'Lokasi maksimal 255 karakter';
+        if (!Validator::isScalarString($rawLokasi)) {
+            $errors['lokasi'] = 'Format lokasi tidak valid';
+            $lokasi = null;
+        } else {
+            $lokasi = Validator::cleanOptionalString($rawLokasi);
+            if ($lokasi !== null && mb_strlen($lokasi) > 255) {
+                $errors['lokasi'] = 'Lokasi maksimal 255 karakter';
+            }
         }
 
-        // REQ-PLG-06: Kontak, bila diisi, hanya boleh angka sepanjang 11 sampai 12 digit.
-        if (!Validator::isValidPhone($kontak)) {
-            $errors['kontak'] = 'Kontak harus berupa angka sepanjang 11 sampai 12 digit';
+        if (!Validator::isScalarString($rawKontak)) {
+            $errors['kontak'] = 'Format kontak tidak valid';
+            $kontak = null;
+        } else {
+            $kontak = Validator::cleanOptionalString($rawKontak);
+            // REQ-PLG-06: Kontak, bila diisi, hanya boleh angka sepanjang 11 sampai 12 digit.
+            if (!Validator::isValidPhone($kontak)) {
+                $errors['kontak'] = 'Kontak harus berupa angka valid sepanjang 11 sampai 12 digit';
+            }
         }
 
-        if ($jenis !== null && mb_strlen($jenis) > 50) {
-            $errors['jenis'] = 'Jenis maksimal 50 karakter';
+        if (!Validator::isScalarString($rawJenis)) {
+            $errors['jenis'] = 'Format jenis tidak valid';
+            $jenis = null;
+        } else {
+            $jenis = Validator::cleanOptionalString($rawJenis);
+            if ($jenis !== null && mb_strlen($jenis) > 50) {
+                $errors['jenis'] = 'Jenis maksimal 50 karakter';
+            }
         }
 
         if ($errors !== []) {

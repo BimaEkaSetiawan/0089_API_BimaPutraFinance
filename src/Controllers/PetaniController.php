@@ -67,6 +67,19 @@ final class PetaniController
         $validated = $this->validateInput($request->body);
         $pdo = Database::getConnection();
 
+        if ($validated['no_hp'] !== null) {
+            $dupStmt = $pdo->prepare('SELECT id FROM petani WHERE no_hp = :no_hp LIMIT 1');
+            $dupStmt->execute([':no_hp' => $validated['no_hp']]);
+            if ($dupStmt->fetchColumn() !== false) {
+                Response::error(
+                    409,
+                    'Nomor HP sudah terdaftar pada petani lain',
+                    'DUPLICATE_NO_HP',
+                    ['noHp' => 'Nomor HP sudah digunakan oleh petani lain']
+                );
+            }
+        }
+
         $stmt = $pdo->prepare(
             'INSERT INTO petani (nama, alamat, no_hp, catatan)
              VALUES (:nama, :alamat, :no_hp, :catatan)
@@ -91,6 +104,28 @@ final class PetaniController
         $id = Validator::requirePositiveId($params['id'] ?? '', 'ID petani');
         $validated = $this->validateInput($request->body);
         $pdo = Database::getConnection();
+
+        $existsStmt = $pdo->prepare('SELECT id FROM petani WHERE id = :id LIMIT 1');
+        $existsStmt->execute([':id' => $id]);
+        if ($existsStmt->fetchColumn() === false) {
+            Response::error(404, 'Data petani tidak ditemukan', 'NOT_FOUND');
+        }
+
+        if ($validated['no_hp'] !== null) {
+            $dupStmt = $pdo->prepare('SELECT id FROM petani WHERE no_hp = :no_hp AND id <> :id LIMIT 1');
+            $dupStmt->execute([
+                ':no_hp' => $validated['no_hp'],
+                ':id' => $id,
+            ]);
+            if ($dupStmt->fetchColumn() !== false) {
+                Response::error(
+                    409,
+                    'Nomor HP sudah terdaftar pada petani lain',
+                    'DUPLICATE_NO_HP',
+                    ['noHp' => 'Nomor HP sudah digunakan oleh petani lain']
+                );
+            }
+        }
 
         $stmt = $pdo->prepare(
             'UPDATE petani
@@ -162,25 +197,50 @@ final class PetaniController
      */
     private function validateInput(array $body): array
     {
-        $nama = trim((string) ($body['nama'] ?? ''));
-        $alamat = Validator::cleanOptionalString($body['alamat'] ?? null);
-        $noHp = Validator::cleanOptionalString($body['noHp'] ?? ($body['no_hp'] ?? null));
-        $catatan = Validator::cleanOptionalString($body['catatan'] ?? null);
+        $rawNama = $body['nama'] ?? '';
+        $rawAlamat = $body['alamat'] ?? null;
+        $rawNoHp = $body['noHp'] ?? ($body['no_hp'] ?? null);
+        $rawCatatan = $body['catatan'] ?? null;
 
         $errors = [];
-        if ($nama === '') {
-            $errors['nama'] = 'Nama petani wajib diisi';
-        } elseif (mb_strlen($nama) > 150) {
-            $errors['nama'] = 'Nama petani maksimal 150 karakter';
+        if (!Validator::isScalarString($rawNama)) {
+            $errors['nama'] = 'Format nama petani tidak valid';
+            $nama = '';
+        } else {
+            $nama = trim((string) $rawNama);
+            if ($nama === '') {
+                $errors['nama'] = 'Nama petani wajib diisi';
+            } elseif (mb_strlen($nama) > 150) {
+                $errors['nama'] = 'Nama petani maksimal 150 karakter';
+            }
         }
 
-        if ($alamat !== null && mb_strlen($alamat) > 255) {
-            $errors['alamat'] = 'Alamat maksimal 255 karakter';
+        if (!Validator::isScalarString($rawAlamat)) {
+            $errors['alamat'] = 'Format alamat tidak valid';
+            $alamat = null;
+        } else {
+            $alamat = Validator::cleanOptionalString($rawAlamat);
+            if ($alamat !== null && mb_strlen($alamat) > 255) {
+                $errors['alamat'] = 'Alamat maksimal 255 karakter';
+            }
         }
 
-        // REQ-PTN-06: Nomor HP, bila diisi, hanya boleh angka sepanjang 11 sampai 12 digit.
-        if (!Validator::isValidPhone($noHp)) {
-            $errors['noHp'] = 'Nomor HP harus berupa angka sepanjang 11 sampai 12 digit';
+        if (!Validator::isScalarString($rawNoHp)) {
+            $errors['noHp'] = 'Format nomor HP tidak valid';
+            $noHp = null;
+        } else {
+            $noHp = Validator::cleanOptionalString($rawNoHp);
+            // REQ-PTN-06: Nomor HP, bila diisi, hanya boleh angka sepanjang 11 sampai 12 digit.
+            if (!Validator::isValidPhone($noHp)) {
+                $errors['noHp'] = 'Nomor HP harus berupa angka valid sepanjang 11 sampai 12 digit';
+            }
+        }
+
+        if (!Validator::isScalarString($rawCatatan)) {
+            $errors['catatan'] = 'Format catatan tidak valid';
+            $catatan = null;
+        } else {
+            $catatan = Validator::cleanOptionalString($rawCatatan);
         }
 
         if ($errors !== []) {

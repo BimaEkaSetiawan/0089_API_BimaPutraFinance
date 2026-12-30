@@ -13,3 +13,7 @@ CREATE INDEX IF NOT EXISTS idx_penjualan_status_bayar ON penjualan (status_bayar
 
 CREATE INDEX IF NOT EXISTS idx_pengeluaran_tanggal ON pengeluaran (tanggal DESC);
 CREATE INDEX IF NOT EXISTS idx_pengeluaran_kategori ON pengeluaran (kategori);
+
+-- Indeks unik parsial agar nomor HP petani dan kontak pelanggan tidak dobel (jika diisi)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_petani_no_hp ON petani (no_hp) WHERE no_hp IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pelanggan_kontak ON pelanggan (kontak) WHERE kontak IS NOT NULL;

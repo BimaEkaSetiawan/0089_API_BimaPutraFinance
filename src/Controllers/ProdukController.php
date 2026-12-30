@@ -210,32 +210,46 @@ final class ProdukController
      */
     private function validateInput(array $body): array
     {
-        $nama = trim((string) ($body['nama'] ?? ''));
-        $satuan = trim((string) ($body['satuan'] ?? 'kg'));
-        if ($satuan === '') {
-            $satuan = 'kg';
-        }
-
+        $rawNama = $body['nama'] ?? '';
+        $rawSatuan = $body['satuan'] ?? 'kg';
         $rawHargaBeli = $body['hargaBeli'] ?? ($body['harga_beli'] ?? 0);
         $rawHargaJual = $body['hargaJual'] ?? ($body['harga_jual'] ?? 0);
 
         $errors = [];
-        if ($nama === '') {
-            $errors['nama'] = 'Nama grade produk wajib diisi';
-        } elseif (mb_strlen($nama) > 100) {
-            $errors['nama'] = 'Nama produk maksimal 100 karakter';
+        if (!Validator::isScalarString($rawNama)) {
+            $errors['nama'] = 'Format nama produk tidak valid';
+            $nama = '';
+        } else {
+            $nama = trim((string) $rawNama);
+            if ($nama === '') {
+                $errors['nama'] = 'Nama grade produk wajib diisi';
+            } elseif (mb_strlen($nama) > 100) {
+                $errors['nama'] = 'Nama produk maksimal 100 karakter';
+            }
         }
 
-        if (mb_strlen($satuan) > 20) {
-            $errors['satuan'] = 'Satuan maksimal 20 karakter';
+        if (!Validator::isScalarString($rawSatuan)) {
+            $errors['satuan'] = 'Format satuan tidak valid';
+            $satuan = 'kg';
+        } else {
+            $satuan = trim((string) $rawSatuan);
+            if ($satuan === '') {
+                $satuan = 'kg';
+            } elseif (mb_strlen($satuan) > 20) {
+                $errors['satuan'] = 'Satuan maksimal 20 karakter';
+            }
         }
 
-        if (!is_numeric($rawHargaBeli) || (float) $rawHargaBeli < 0) {
+        if (!Validator::isNumericInput($rawHargaBeli) || (float) $rawHargaBeli < 0) {
             $errors['hargaBeli'] = 'Harga beli harus berupa angka tidak negatif';
+        } elseif ((float) $rawHargaBeli > Validator::MAX_MONEY) {
+            $errors['hargaBeli'] = 'Harga beli melebihi batas maksimum';
         }
 
-        if (!is_numeric($rawHargaJual) || (float) $rawHargaJual < 0) {
+        if (!Validator::isNumericInput($rawHargaJual) || (float) $rawHargaJual < 0) {
             $errors['hargaJual'] = 'Harga jual harus berupa angka tidak negatif';
+        } elseif ((float) $rawHargaJual > Validator::MAX_MONEY) {
+            $errors['hargaJual'] = 'Harga jual melebihi batas maksimum';
         }
 
         if ($errors !== []) {

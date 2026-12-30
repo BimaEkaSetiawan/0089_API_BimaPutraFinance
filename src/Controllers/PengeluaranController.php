@@ -153,6 +153,8 @@ final class PengeluaranController
         $errors = [];
         if (!Validator::isValidDate($tanggal)) {
             $errors['tanggal'] = 'Format tanggal harus yyyy-MM-dd';
+        } elseif (!Validator::isNotFutureDate($tanggal)) {
+            $errors['tanggal'] = 'Tanggal pengeluaran tidak boleh melebihi hari ini';
         }
 
         $kategoriDb = EnumMapper::kategoriToDb($rawKategori);
@@ -161,8 +163,10 @@ final class PengeluaranController
         }
 
         // REQ-KLR-06: Nominal harus lebih dari 0 dan kategori wajib dipilih.
-        if (!is_numeric($rawNominal) || (int) round((float) $rawNominal) <= 0) {
+        if (!Validator::isNumericInput($rawNominal) || (int) round((float) $rawNominal) <= 0) {
             $errors['nominal'] = 'Nominal pengeluaran harus lebih dari 0';
+        } elseif ((float) $rawNominal > Validator::MAX_MONEY) {
+            $errors['nominal'] = 'Nominal pengeluaran melebihi batas maksimum';
         }
 
         if ($keterangan !== null && mb_strlen($keterangan) > 255) {
