@@ -61,7 +61,11 @@ Berikut adalah linimasa pengembangan proyek **API UD. Bima Putra Finance** yang 
 ### 🗓️ Minggu 4 (16 Desember 2026)
 
 - **Laporan Laba Rugi & Rincian Transaksi CSV** (`120e190`): Implementasi `LaporanController` (`GET /api/laporan` untuk penjualan, HPP rata-rata per grade, laba kotor, pengeluaran per kategori, laba/rugi bersih, stok akhir, piutang, dan utang; serta `GET /api/laporan/transaksi` untuk ekspor CSV) dan registrasi route di `public/index.php`.
-- **Finalisasi Koleksi Postman & Keterlacakan SRS** (`9dc19d3`, `d10b337`): Penambahan endpoint laporan ke `docs/postman_collection.json` serta penandaan seluruh kebutuhan backend SRS v0.4 (`REQ-AUTH` sampai `REQ-EXP`) selesai 100% di `docs/CHECKLIST_SRS.md`.
+- **Finalisasi Koleksi Postman & Keterlacakan SRS** (`9dc19d3`, `d10b337`, `69bc7cf`, `2e28df2`): Penambahan endpoint laporan ke `docs/postman_collection.json`, penandaan seluruh kebutuhan backend SRS v0.4 selesai 100% di `docs/CHECKLIST_SRS.md`, serta penguatan validasi edge-case pembulatan nol, boolean ID, dan password spasi.
+
+### 🗓️ Penguatan Validasi Akhir (30 Desember 2026)
+
+- **Validasi Duplikasi & Anomali Input** (`ccf5f95`): Penambahan pencegahan duplikat `noHp` petani (`409 DUPLICATE_NO_HP`) dan `kontak` pelanggan (`409 DUPLICATE_KONTAK`) di controller beserta partial unique index PostgreSQL (`database/indexes.sql`), proteksi overflow `NUMERIC`, penolakan tipe JSON anomali, penolakan tanggal masa depan, dan perluasan unit test menjadi 31 kasus uji (`tests/run_unit_tests.php`).
 
 ## 5. Cara Menjalankan
 
